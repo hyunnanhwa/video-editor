@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LEON — Video Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+<div class="app">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">LEON <span>EDITOR</span></div>
+    <div class="topbar-info">
+      <div>PROJECT: <span id="proj-name">untitled_01</span></div>
+      <div>FPS: <span>30</span></div>
+    </div>
+    <div class="res-selector">
+      <label for="res-select">RES</label>
+      <select id="res-select" class="res-select"></select>
+      <span class="res-dim" id="res-dim">1280 × 720</span>
+    </div>
+    <button class="export-btn" id="export-btn" title="Export video">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Export
+    </button>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="main">
+    <!-- ASSET LIBRARY -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>◆ Asset Library</span>
+        <span class="count" id="asset-count">0</span>
+      </div>
+      <div class="panel-body">
+        <div class="upload-zone" id="upload-zone">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <div class="upload-zone-text">
+            <strong>Drop files here</strong><br>
+            or click to upload<br>
+            <span style="color: var(--text-faint); font-size: 10px;">MP4 · JPG · PNG · WEBM</span>
+          </div>
+          <input type="file" id="file-input" multiple accept="image/*,video/*" style="display:none">
+        </div>
+        <div class="asset-grid" id="asset-grid">
+          <div class="asset-empty">No assets yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREVIEW WINDOW -->
+    <div class="panel preview-wrap">
+      <div class="panel-header">
+        <span>◆ Preview</span>
+        <span style="color: var(--accent-2); font-family: 'JetBrains Mono', monospace;" id="preview-status">— READY —</span>
+      </div>
+      <div class="preview-stage">
+        <div class="preview-canvas" id="preview-canvas">
+          <div class="br"></div>
+          <div class="preview-empty" id="preview-empty">
+            <div class="preview-empty-large">LEON</div>
+            <div>DROP ASSETS · BUILD TIMELINE · CREATE</div>
+          </div>
+        </div>
+      </div>
+      <div class="preview-controls">
+        <button class="icon-btn" id="prev-clip" title="Previous clip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h2v16H6V4zm3.5 8l8.5 6V6l-8.5 6z"/></svg>
+        </button>
+        <button class="play-btn" id="play-btn" title="Play/Pause">
+          <svg id="play-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="pause-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/></svg>
+        </button>
+        <button class="icon-btn" id="next-clip" title="Next clip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 4h2v16h-2V4zM6 18l8.5-6L6 6v12z"/></svg>
+        </button>
+        <button class="icon-btn" id="stop-btn" title="Stop">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+        </button>
+        <div class="time-display">
+          <span id="cur-time">00:00.00</span>
+          <span class="sep">/</span>
+          <span class="total" id="total-time">00:00.00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSITION LIBRARY -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>◆ Transitions</span>
+        <span class="count" id="trans-count">30</span>
+      </div>
+      <div class="panel-body">
+        <div class="transition-list" id="transition-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="timeline-wrap">
+    <div class="timeline-header">
+      <span class="timeline-title">◆ TIMELINE</span>
+      <span style="color: var(--text-faint); font-size: 10px; font-family: 'JetBrains Mono', monospace;">
+        DRAG ASSETS HERE · DROP TRANSITIONS BETWEEN CLIPS
+      </span>
+      <div class="timeline-tools">
+        <span class="zoom-info">50 PX / SEC</span>
+      </div>
+    </div>
+    <div class="timeline-body" id="timeline-body">
+      <div class="timeline-ruler" id="timeline-ruler"></div>
+      <div class="timeline-tracks" id="timeline-tracks">
+        <div class="track">
+          <div class="track-label">V1</div>
+          <div class="track-content" id="track-content" data-track="0"></div>
+        </div>
+      </div>
+      <div class="playhead" id="playhead" style="left: 60px;"></div>
+    </div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="statusbar">
+    <span><span class="dot"></span>READY</span>
+    <span id="status-msg">Welcome to Leon Editor — drop media files into the Asset Library to begin</span>
+    <span style="margin-left:auto">v0.2.0 — MVP</span>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <div class="modal-title">EXPORT <span>VIDEO</span></div>
+    <div class="modal-sub" id="modal-sub">— Render timeline to WEBM —</div>
+    <canvas class="export-canvas-preview" id="export-canvas" width="1280" height="720"></canvas>
+    <div class="export-progress">
+      <div class="export-progress-bar" id="export-progress-bar"></div>
+    </div>
+    <div class="export-status" id="export-status">
+      Ready to export <span class="pct" id="export-pct">0%</span>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" id="export-cancel">Cancel</button>
+      <button class="modal-btn primary" id="export-start">Start Export</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS (load order matters) -->
+<script src="scripts/state.js"></script>
+<script src="scripts/transitions.js"></script>
+<script src="scripts/assets.js"></script>
+<script src="scripts/preview.js"></script>
+<script src="scripts/timeline.js"></script>
+<script src="scripts/playback.js"></script>
+<script src="scripts/export.js"></script>
+<script src="scripts/main.js"></script>
+
+</body>
+</html>
